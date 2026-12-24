@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import { cx } from "@/lib/cx";
 import { Panel } from "@/components/panel";
 import HeroIntro from "@/components/hero-intro";
+import { CHAT_TOGGLE_EVENT } from "@/components/chat/events";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "@/components/cta-styles";
 
 // ---------------------------------------------------------------------------
@@ -14,7 +15,8 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "@/components/cta-styles";
 // ---------------------------------------------------------------------------
 
 interface DeckThumb {
-  src: string;
+  src?: string;
+  text?: string; // a speech bubble instead of an image
   alt: string;
   rotate: number; // deg
   x: number; // px from the card's centre line
@@ -30,36 +32,23 @@ interface DeckCard {
   ctaLabel?: string;
   ariaLabel?: string; // used when there's no heading text (media card)
   mediaSrc?: string; // if unset, a placeholder fill renders instead
-  href: string;
+  href?: string;
+  opensChat?: boolean; // opens the chat assistant instead of following href
   rotate: number; // deg, resting fan angle
   thumbs?: DeckThumb[];
 }
 
+// No "Recent work" card: that section starts right below the deck.
 const DECK_CARDS: DeckCard[] = [
-  {
-    id: "work",
-    kind: "content",
-    fillClass: "bg-card-work",
-    heading: "Recent work",
-    body: "Investment journeys for India's largest NBFC: FDs, mutual funds, stocks, IPOs.",
-    ctaLabel: "Read case studies",
-    href: "/#work-timeline-heading",
-    rotate: -5,
-    thumbs: [
-      { src: "/images/work-investment-mall.png", alt: "", rotate: -16, x: -68, y: 4 },
-      { src: "/images/work-onboarding.png", alt: "", rotate: 2, x: 2, y: -14 },
-      { src: "/images/work-ipo.png", alt: "", rotate: 16, x: 68, y: 4 },
-    ],
-  },
   {
     id: "about",
     kind: "content",
     fillClass: "bg-badge-fill",
     heading: "About me",
-    body: "Computer engineer turned designer. Here's the longer story.",
+    body: "Computer engineer turned designer.",
     ctaLabel: "More about me",
     href: "/about",
-    rotate: 2,
+    rotate: -5,
     thumbs: [
       { src: "/photos/myimage.jpg", alt: "", rotate: -10, x: -40, y: 0 },
       { src: "/photos/away-beyond-tools.jpg", alt: "", rotate: 10, x: 40, y: -8 },
@@ -73,7 +62,7 @@ const DECK_CARDS: DeckCard[] = [
     body: "Plugins, extensions, and apps I vibe code to fix my own problems.",
     ctaLabel: "See what I've built",
     href: "/play",
-    rotate: -2,
+    rotate: 2,
     thumbs: [
       { src: "/images/vibe-charcount.png", alt: "", rotate: -16, x: -68, y: 4 },
       { src: "/images/vibe-figma-qa.png", alt: "", rotate: 2, x: 2, y: -14 },
@@ -88,11 +77,25 @@ const DECK_CARDS: DeckCard[] = [
     body: "I write about AI-assisted design, from Figma MCP to Claude Code.",
     ctaLabel: "Read my articles",
     href: "/#writing-heading",
-    rotate: 4,
+    rotate: -2,
     thumbs: [
       { src: "/images/article-canvas-codebase.png", alt: "", rotate: -16, x: -68, y: 4 },
       { src: "/images/article-figma-storybook.png", alt: "", rotate: 2, x: 2, y: -14 },
       { src: "/images/article-eye-strain.jpg", alt: "", rotate: 16, x: 68, y: 4 },
+    ],
+  },
+  {
+    id: "chat",
+    kind: "content",
+    fillClass: "bg-card-work",
+    heading: "Ask my AI",
+    body: "Short on time? My assistant answers questions about my work and tools.",
+    ctaLabel: "Ask a question",
+    opensChat: true,
+    rotate: 4,
+    thumbs: [
+      { text: "What does he work on?", alt: "", rotate: -6, x: -60, y: 2 },
+      { text: "How does he use AI?", alt: "", rotate: 6, x: 60, y: -8 },
     ],
   },
 ];
@@ -134,13 +137,27 @@ function Chip({
   return (
     <span
       className={cx(
-        "-mt-0.5 inline-flex items-center gap-1.5 rounded-pill px-3 py-1 align-middle text-small font-body font-medium",
+        "-mt-0.5 inline-flex items-center gap-1.5 rounded-pill px-3 py-1 align-middle text-small font-body font-medium leading-[24px]",
         variant === "light"
           ? "border border-line-subtle bg-bg-surface text-text-primary"
           : "bg-text-primary text-text-inverse"
       )}
     >
       {showLogo && <PlaceholderMark label={label[0]} className="h-[20px] w-[20px] text-[10px]" />}
+      {label}
+    </span>
+  );
+}
+
+// Inline pill with a small square photo ahead of the label. Negative
+// vertical margin keeps the pill from pushing the paragraph's line boxes
+// apart or overlapping the lines above and below it.
+function ImageChip({ label, src }: { label: string; src: string }) {
+  return (
+    <span className="-my-1 inline-flex items-center gap-2 whitespace-nowrap rounded-pill border border-line-subtle bg-bg-surface py-[3px] pl-[3px] pr-3 align-middle text-small font-body font-medium leading-none text-text-primary">
+      <span aria-hidden="true" className="relative block h-[24px] w-[24px] shrink-0 overflow-hidden rounded-[6px]">
+        <Image src={src} alt="" fill sizes="24px" className="object-cover" />
+      </span>
       {label}
     </span>
   );
@@ -165,8 +182,8 @@ const WRAPPER_REST =
 // focus ring is drawn on the card itself (via :has()) so it wraps the whole
 // tile, not just the small heading link.
 const CARD_FOCUS_RING =
-  "outline-none has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-2 " +
-  "has-[a:focus-visible]:outline-accent-base has-[a:focus-visible]:outline-offset-[3px]";
+  "outline-none has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-2 " +
+  "has-[:focus-visible]:outline-accent-base has-[:focus-visible]:outline-offset-[3px]";
 
 // ---------------------------------------------------------------------------
 // Hover choreography (after benshih.design): the hovered card scales up and
@@ -247,32 +264,47 @@ function ThumbFan({ thumbs, active }: { thumbs: DeckThumb[]; active: boolean }) 
     <div
       aria-hidden="true"
       className="pointer-events-none absolute left-1/2 z-20 h-[110px] w-[280px] -translate-x-1/2"
-      style={{ bottom: "calc(100% - 18px)" }}
+      style={{ bottom: "calc(100% - 26px)" }}
     >
       {active && <ConfettiBurst />}
-      {thumbs.map((thumb, index) => (
-        <Image
-          key={index}
-          src={thumb.src}
-          alt=""
-          width={THUMB_W * 2}
-          height={THUMB_H * 2}
-          sizes="112px"
-          style={{
-            width: THUMB_W,
-            height: THUMB_H,
-            left: `calc(50% + ${thumb.x - THUMB_W / 2}px)`,
-            top: `calc(50% + ${thumb.y - THUMB_H / 2}px)`,
-            opacity: active ? 1 : 0,
-            transform: active
-              ? `translateY(0) scale(1) rotate(${thumb.rotate}deg)`
-              : `translateY(22px) scale(0.55) rotate(${thumb.rotate}deg)`,
-            // Staggered on the way in only; they all leave together.
-            transitionDelay: active ? `${index * 60}ms` : "0ms",
-          }}
-          className="deck-pop-spring absolute rounded-[6px] bg-bg-surface object-cover shadow-[0_6px_18px_rgba(0,0,0,0.22)] ring-2 ring-white/90"
-        />
-      ))}
+      {thumbs.map((thumb, index) => {
+        const style: CSSProperties = {
+          width: THUMB_W,
+          height: THUMB_H,
+          left: `calc(50% + ${thumb.x - THUMB_W / 2}px)`,
+          top: `calc(50% + ${thumb.y - THUMB_H / 2}px)`,
+          opacity: active ? 1 : 0,
+          transform: active
+            ? `translateY(0) scale(1) rotate(${thumb.rotate}deg)`
+            : `translateY(22px) scale(0.55) rotate(${thumb.rotate}deg)`,
+          // Staggered on the way in only; they all leave together.
+          transitionDelay: active ? `${index * 60}ms` : "0ms",
+        };
+        const frame = "deck-pop-spring absolute bg-bg-surface shadow-[0_6px_18px_rgba(0,0,0,0.22)]";
+        return thumb.src ? (
+          <Image
+            key={index}
+            src={thumb.src}
+            alt=""
+            width={THUMB_W * 2}
+            height={THUMB_H * 2}
+            sizes="112px"
+            style={style}
+            className={cx(frame, "rounded-[6px] object-cover ring-2 ring-white/90")}
+          />
+        ) : (
+          <span
+            key={index}
+            style={style}
+            className={cx(
+              frame,
+              "flex items-center rounded-[16px] rounded-bl-[4px] px-[12px] font-body text-[14px] font-medium leading-[1.3] text-text-primary"
+            )}
+          >
+            {thumb.text}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -348,17 +380,32 @@ function DeckCardItem({
             )}
           </div>
           <Link
-            href={card.href}
+            href={card.href ?? "/"}
             aria-label={card.ariaLabel}
             className="after:absolute after:inset-0 after:content-['']"
           />
         </>
       ) : (
-        <div className="relative z-10 flex h-full flex-col overflow-hidden">
+        // Not positioned, so the heading's stretched ::after fills the whole
+        // card, padding included, and not just this inner box.
+        <div className="flex h-full flex-col">
           <h2 className="text-[24px] font-display font-bold leading-tight text-text-primary">
-            <Link href={card.href} className="after:absolute after:inset-0 after:content-['']">
-              {card.heading}
-            </Link>
+            {card.opensChat ? (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={(e) =>
+                  window.dispatchEvent(new CustomEvent(CHAT_TOGGLE_EVENT, { detail: { opener: e.currentTarget } }))
+                }
+                className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:content-['']"
+              >
+                {card.heading}
+              </button>
+            ) : (
+              <Link href={card.href ?? "/"} className="after:absolute after:inset-0 after:content-['']">
+                {card.heading}
+              </Link>
+            )}
           </h2>
           <p className="mt-2 text-[20px] leading-[1.5] text-text-primary">{card.body}</p>
           <span
@@ -609,7 +656,9 @@ export function CardDeck() {
     // Escapes the panel's own padding to run edge-to-edge, then re-applies
     // the same padding internally — first/last card gets breathing room
     // from the panel's clip edge without shrinking the scrollable track.
-    <div className={cx("-mx-6 md:-mx-10")}>
+    // Pulled up over the space reserved for the hover fan (pt below), which
+    // would otherwise read as a big gap under the intro.
+    <div className="-mx-6 -mt-[52px] md:-mx-10">
       <div
         ref={scrollRef}
         // Cleared on leaving the whole deck rather than each card, so the
@@ -698,10 +747,10 @@ export default function Hero() {
           </h1>
 
           {/* Sub headline */}
-          <p className="mt-[20px] max-w-[46em] font-body text-[18px] font-normal leading-[1.6] text-text-primary md:mt-6 md:text-h3 md:leading-[1.6]">
-            I design fintech experiences at <Chip variant="dark" label="Bajaj Finserv" />, across fixed deposits, mutual funds, stocks, and IPOs.
-            I use Figma MCP with Claude to design faster, creating components, tokens, and screens directly in Figma through prompts.
-            Beyond the desk, I&apos;m cheering for my team or lost in a book.
+          <p className="relative z-10 mt-[20px] max-w-[46em] font-body text-[18px] font-normal leading-[2.3] text-text-primary md:mt-6 md:text-h3 md:leading-[2.3]">
+            I design fintech at <Chip variant="dark" label="Bajaj Finserv" />, from fixed deposits to IPOs, and use Figma MCP with Claude to move faster.
+            Off the clock, it&apos;s <ImageChip label="Real Madrid" src="/photos/bernabeu.jpg" /> or{" "}
+            <ImageChip label="a good book" src="/photos/books.jpg" />.
           </p>
 
           {/* Card deck — sits fully within the panel, no forced bottom

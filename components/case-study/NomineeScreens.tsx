@@ -96,7 +96,8 @@ export function NomineeHeroScreen() {
 }
 
 /**
- * The final Simultaneous summary (Figma 2056:2435, 2x) for the hero phone.
+ * The final nomination type screen (2x) for the hero phone: the one screen
+ * that shows the outcome, up to four nominees by priority or by percentage.
  * It covers the frame's own status bar with its navy one, and holds still:
  * the screenshot includes the status bar, so scrolling it would move that too.
  */
@@ -104,7 +105,7 @@ export function NomineeHeroImage() {
   return (
     <div className="absolute inset-x-0 top-0 z-[25]">
       <Image
-        src="/case-studies/fd-nomination/hero/summary-three.png"
+        src="/case-studies/fd-nomination/hero/type-simultaneous.png"
         alt=""
         width={750}
         height={1624}

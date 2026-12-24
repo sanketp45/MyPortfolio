@@ -11,10 +11,8 @@ export interface ProblemPart {
 }
 
 /**
- * One sentence split into tagged parts that wrap like a sentence. On desktop
- * each part carries a hairline and padding on its left; the list is shifted
- * left by that much inside a clipping wrapper, so the hairline on whichever
- * part starts a row is clipped and lines only ever sit *between* parts.
+ * One sentence split into tagged parts, read top to bottom: numbered steps
+ * joined by a hairline, so the order is never in question.
  */
 export default function ProblemStatement({ intro, parts }: { intro?: string[]; parts: ProblemPart[] }) {
   return (
@@ -26,33 +24,42 @@ export default function ProblemStatement({ intro, parts }: { intro?: string[]; p
           ))}
         </div>
       )}
-      <div className="overflow-hidden">
-        <p className="flex flex-col gap-y-[28px] md:-ml-[21px] md:flex-row md:flex-wrap md:gap-y-[32px]">
-          {parts.map((part) => (
+      <ol className="flex flex-col">
+        {parts.map((part, i) => (
+          <li key={part.tag} className="relative flex gap-[16px] pb-[28px] last:pb-0 md:gap-[20px]">
+            {i < parts.length - 1 && (
+              <span aria-hidden="true" className="absolute bottom-0 left-[15.5px] top-[32px] w-px bg-case-ink/[0.14]" />
+            )}
             <span
-              key={part.tag}
-              className="flex flex-col md:grow md:basis-[280px] md:border-l md:border-case-ink/[0.14] md:px-[20px]"
+              aria-hidden="true"
+              className={cx(
+                "flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full border font-mono text-[14px] font-medium",
+                part.accent ? "border-case-green bg-case-green text-white" : "border-case-ink/[0.14] text-case-ink"
+              )}
             >
-              <span
+              {i + 1}
+            </span>
+            <div className="min-w-0 pt-[5px]">
+              <p
                 className={cx(
-                  "font-display text-[18px] font-semibold leading-[1.4] tracking-[-0.02em] md:text-[20px]",
-                  part.accent ? "text-case-green" : "text-case-ink"
-                )}
-              >
-                {part.text}
-              </span>
-              <span
-                className={cx(
-                  "mt-[8px] font-mono text-[14px] font-medium uppercase tracking-[0.06em]",
+                  "font-mono text-[14px] font-medium uppercase leading-[1.5] tracking-[0.06em]",
                   part.accent ? "text-case-green" : "text-case-muted"
                 )}
               >
                 {part.tag}
-              </span>
-            </span>
-          ))}
-        </p>
-      </div>
+              </p>
+              <p
+                className={cx(
+                  "mt-[4px] font-display text-[18px] font-semibold leading-[1.4] tracking-[-0.02em] md:text-[20px]",
+                  part.accent ? "text-case-green" : "text-case-ink"
+                )}
+              >
+                {part.text}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </CaseSection>
   );
 }

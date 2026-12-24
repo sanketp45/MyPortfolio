@@ -94,6 +94,47 @@ function useLockedTooltip() {
   return { tooltipRef, label, visible, onPointerMove, onPointerEnter, onPointerLeave };
 }
 
+/**
+ * Card cover. If the optimised image fails it retries with the original
+ * file, and if that fails too the card says what it was meant to show
+ * rather than leaving an empty box.
+ */
+function CoverImage({ src, title }: { src: string; title: string }) {
+  const [stage, setStage] = useState<"optimised" | "original" | "failed">("optimised");
+  const fail = () => setStage((s) => (s === "optimised" ? "original" : "failed"));
+
+  if (stage === "failed") {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-line-subtle p-[24px]">
+        <span className="max-w-[20em] text-center font-display text-[20px] font-medium leading-[1.3] text-text-secondary">
+          {title}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    // Contained on a tinted ground, not cover-cropped: the Framer media are
+    // tall phone mockups that a 16/10 crop would slice through the middle of.
+    <div className="relative h-full w-full bg-line-subtle">
+      <Image
+        key={stage}
+        ref={(img) => {
+          // An error that fired before hydration never reaches onError.
+          if (img?.complete && img.currentSrc && img.naturalWidth === 0) fail();
+        }}
+        src={src}
+        alt=""
+        fill
+        unoptimized={stage === "original"}
+        onError={fail}
+        className="object-contain py-[clamp(16px,3vw,40px)]"
+        sizes="(min-width: 820px) 30vw, 60vw"
+      />
+    </div>
+  );
+}
+
 interface TimelineItemProps {
   item: WorkTimelineItem;
   isLast: boolean;
@@ -240,18 +281,7 @@ function TimelineItem({ item, isLast, markerRef, tooltip, demoState }: TimelineI
 
           <div className="mt-[20px] aspect-[16/10] w-full overflow-hidden rounded-[14px] min-[820px]:mt-[32px]">
             {item.image ? (
-              // Contained on a tinted ground, not cover-cropped: the
-              // Framer media are tall phone mockups that a 16/10 crop
-              // would slice through the middle of.
-              <div className="relative h-full w-full bg-line-subtle">
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  className="object-contain py-[clamp(16px,3vw,40px)]"
-                  sizes="(min-width: 820px) 30vw, 60vw"
-                />
-              </div>
+              <CoverImage src={item.image} title={item.title} />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-line-subtle">
                 <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-text-muted">

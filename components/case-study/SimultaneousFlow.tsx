@@ -87,7 +87,7 @@ const SCREENS = [
   { src: `${DIR}/form.png`, height: 2026, alt: "Add nominee details form", form: 0 },
   { src: `${DIR}/summary-one.png`, height: 1624, alt: "Nominee summary with one nominee at a 100% share" },
   { src: `${DIR}/form.png`, height: 2026, alt: "Add nominee details form for the next nominee", form: 1 },
-  { src: `${DIR}/summary-three.png`, height: 1624, alt: "Nominee summary with three nominees at 45%, 35% and 20%", fade: true },
+  { src: `${DIR}/summary-three.png`, height: 1624, alt: "Nominee summary with three nominees at 47%, 31% and 22%", fade: true },
 ] as const;
 
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -185,7 +185,7 @@ export default function SimultaneousFlow() {
                     transition: s.instant ? "none" : `transform ${s.drawer ? 520 : 380}ms ${EASE} ${s.drawer ? 120 : 0}ms`,
                   }}
                 >
-                  <Image src={`${DIR}/drawer-sheet.png`} alt="Nominee added drawer splitting shares 45%, 35% and 20%, with Allocate equally" width={750} height={1186} unoptimized className="block h-auto w-full" />
+                  <Image src={`${DIR}/drawer-sheet.png`} alt="Nominee added drawer splitting shares 47%, 31% and 22%, with Allocate equally" width={750} height={1186} unoptimized className="block h-auto w-full" />
                 </div>
               </>
             )}
@@ -195,7 +195,7 @@ export default function SimultaneousFlow() {
 
       <Image
         src={`${DIR}/summary-three.png`}
-        alt="Nominee summary with three nominees at 45%, 35% and 20%"
+        alt="Nominee summary with three nominees at 47%, 31% and 22%"
         width={750}
         height={1624}
         unoptimized

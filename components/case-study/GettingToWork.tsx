@@ -3,6 +3,7 @@ import { cx } from "@/lib/cx";
 import CaseSection from "./CaseSection";
 import ScreenRow, { type CaseScreen } from "./ScreenRow";
 import FullScreens from "./FullScreens";
+import type { ScreenTab } from "./ScreenTabs";
 import ProsCons, { type ProsConsNotes } from "./ProsCons";
 import ApproachParts, { type CaseFlow, type CasePart } from "./ApproachParts";
 import { LearningsIcon, WorkIcon } from "./icons";
@@ -13,6 +14,8 @@ export interface WorkSubsection {
   paragraphs: string[];
   /** Reference screens shown under the copy. */
   screens?: CaseScreen[];
+  /** The full screens per nomination type, in tabs; replaces screens when parts are set. */
+  screenTabs?: ScreenTab[];
   /** Where in the journey this subsection's change happens. */
   flow?: CaseFlow;
   /** Just the changed components; when set, the full screens move behind a toggle. */
@@ -66,8 +69,8 @@ export default function GettingToWork({
           {sub.parts && sub.flow ? (
             <div className="grid gap-[16px]">
               <ApproachParts flow={sub.flow} parts={sub.parts} label={`${sub.heading} components`} tag={sub.tag} />
-              {sub.screens && sub.screens.length > 0 && (
-                <FullScreens screens={sub.screens} label={`${sub.heading} screens`} />
+              {(sub.screenTabs || (sub.screens && sub.screens.length > 0)) && (
+                <FullScreens screens={sub.screens} tabs={sub.screenTabs} label={`${sub.heading} screens`} />
               )}
             </div>
           ) : (

@@ -145,7 +145,9 @@ const BRIDGE_CARDS: BridgeCard[] = [
 ];
 
 // Screens exported from Figma (archieve + Nomination Enhancement files) at
-// 1x. V2's empty summary is the V1 summary with its share fields cleared.
+// 1x. The per-type full screens (v1-form-*, v1-summary-*, v2-summary-*,
+// v3-*-successive, v3-drawer-simultaneous) are composed from those exports
+// by adding each type's field, labels and values.
 // The parts/ components are 2x exports of just what each approach changes;
 // their dark board background was swapped for white.
 const APPROACHES: WorkSubsection[] = [
@@ -187,23 +189,27 @@ const APPROACHES: WorkSubsection[] = [
       },
       {
         src: "/case-studies/fd-nomination/parts/v1-priority-chips.png",
-        alt: "Priority chips P1 to P4 in the nominee form, with P1 selected and a note that the order can be changed later",
+        alt: "Nominee Priority heading above priority chips P1 to P4 in the nominee form, with P1 selected and a note that the order can be changed later",
         label: "Successive",
         width: 686,
-        height: 158,
+        height: 160,
         padded: true,
       },
     ],
-    screens: [
+    screenTabs: [
       {
-        src: "/case-studies/fd-nomination/nominee-form.png",
-        alt: "Add Nominee details form with full name, date of birth, relationship, address, PIN code, mobile number and email",
-        caption: "Nominee form",
+        label: "Simultaneous",
+        screens: [
+          { src: "/case-studies/fd-nomination/v1-form-simultaneous.png", alt: "Nominee form ending with a Nominee Share field filled in at 25%", caption: "Form with share field" },
+          { src: "/case-studies/fd-nomination/v1-summary-simultaneous.png", alt: "Simultaneous summary with four nominee cards at 25% each", caption: "Summary to edit" },
+        ],
       },
       {
-        src: "/case-studies/fd-nomination/v1-summary.png",
-        alt: "Nominee details summary with four nominee cards, each showing relation, a 25% share field, and edit and delete icons",
-        caption: "Summary to edit",
+        label: "Successive",
+        screens: [
+          { src: "/case-studies/fd-nomination/v1-form-successive.png", alt: "Nominee form ending with Nominee Priority chips P1 to P4, P1 selected", caption: "Form with priority chips" },
+          { src: "/case-studies/fd-nomination/v1-summary-successive.png", alt: "Successive summary with four nominee cards at P1 to P4", caption: "Summary to edit" },
+        ],
       },
     ],
   },
@@ -234,21 +240,22 @@ const APPROACHES: WorkSubsection[] = [
         height: 272,
       },
     ],
-    screens: [
+    screenTabs: [
       {
-        src: "/case-studies/fd-nomination/nominee-form.png",
-        alt: "Add Nominee details form with full name, date of birth, relationship, address, PIN code, mobile number and email",
-        caption: "Nominee form",
+        label: "Simultaneous",
+        screens: [
+          { src: "/case-studies/fd-nomination/nominee-form.png", alt: "Nominee form with details only, no share or priority field", caption: "Nominee form" },
+          { src: "/case-studies/fd-nomination/v2-summary-simultaneous-empty.png", alt: "Simultaneous summary with four empty percentage fields", caption: "Shares empty" },
+          { src: "/case-studies/fd-nomination/v2-summary-simultaneous-filled.png", alt: "The same summary with each percentage filled in at 25%", caption: "Shares filled" },
+        ],
       },
       {
-        src: "/case-studies/fd-nomination/v2-summary-empty.png",
-        alt: "Nominee details summary with four nominee cards and empty percentage fields",
-        caption: "Shares empty",
-      },
-      {
-        src: "/case-studies/fd-nomination/v2-summary-filled.png",
-        alt: "The same summary with each nominee’s percentage filled in at 25%",
-        caption: "Shares filled",
+        label: "Successive",
+        screens: [
+          { src: "/case-studies/fd-nomination/nominee-form.png", alt: "Nominee form with details only, no share or priority field", caption: "Nominee form" },
+          { src: "/case-studies/fd-nomination/v2-summary-successive-empty.png", alt: "Successive summary with four empty priority fields", caption: "Priorities empty" },
+          { src: "/case-studies/fd-nomination/v2-summary-successive-filled.png", alt: "The same summary with priorities filled in, P1 to P4", caption: "Priorities filled" },
+        ],
       },
     ],
   },
@@ -294,21 +301,22 @@ const APPROACHES: WorkSubsection[] = [
         height: 768,
       },
     ],
-    screens: [
+    screenTabs: [
       {
-        src: "/case-studies/fd-nomination/nominee-form.png",
-        alt: "Add Nominee details form with full name, date of birth, relationship, address, PIN code, mobile number and email, and no share field",
-        caption: "Nominee form",
+        label: "Simultaneous",
+        screens: [
+          { src: "/case-studies/fd-nomination/nominee-form.png", alt: "Nominee form with details only, no share or priority field", caption: "Nominee form" },
+          { src: "/case-studies/fd-nomination/v3-drawer-simultaneous.png", alt: "Nominee added drawer with share inputs for three nominees, a total distribution bar at 100% and Allocate equally", caption: "Split drawer" },
+          { src: "/case-studies/fd-nomination/v3-summary.png", alt: "Simultaneous summary table with three nominees, shares adding to 100% and Edit Allocation", caption: "Summary table" },
+        ],
       },
       {
-        src: "/case-studies/fd-nomination/v3-drawer.png",
-        alt: "Nominee added drawer listing three nominees with share inputs, a total distribution bar at 100% and Allocate equally",
-        caption: "Split drawer",
-      },
-      {
-        src: "/case-studies/fd-nomination/v3-summary.png",
-        alt: "Nominee summary table with three nominees, their shares adding to 100%, edit and delete icons, Edit Allocation and Switch to Successive",
-        caption: "Summary table",
+        label: "Successive",
+        screens: [
+          { src: "/case-studies/fd-nomination/nominee-form.png", alt: "Nominee form with details only, no share or priority field", caption: "Nominee form" },
+          { src: "/case-studies/fd-nomination/v3-drawer-successive.png", alt: "Nominee added drawer with First, Second and Third priority selects for three nominees", caption: "Priority drawer" },
+          { src: "/case-studies/fd-nomination/v3-summary-successive.png", alt: "Successive summary table with three nominees as First, Second and Third, and Edit Priority", caption: "Summary table" },
+        ],
       },
     ],
   },
@@ -444,7 +452,7 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
         },
         after: {
           src: `${SHOTS}/parts/type-simultaneous-after.png`,
-          alt: "After: neutral person icons at 45%, 35%, 12% and 8%, and “Shares stay fixed. If a nominee passes away first, their share goes to your legal heirs, not the others.”",
+          alt: "After: neutral person icons at 41%, 33%, 17% and 9%, and “Shares stay fixed. If a nominee passes away first, their share goes to your legal heirs, not the others.”",
           width: 750,
           height: 475,
         },
@@ -468,7 +476,7 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
         },
         after: {
           src: `${SHOTS}/parts/summary-simultaneous-after.png`,
-          alt: "After: “3 of 4 added · You can add 1 more” under the title, and “Shares stay fixed. If a nominee passes away first, their share goes to your legal heirs.” in the note",
+          alt: "After: shares of 47%, 31% and 22%, “3 of 4 added · You can add 1 more” under the title, and “Shares stay fixed. If a nominee passes away first, their share goes to your legal heirs.” in the note",
           width: 750,
           height: 822,
         },
@@ -557,9 +565,10 @@ export default function NomineeCaseStudyPage() {
         meta={META}
         screen={<NomineeHeroImage />}
         cursor={false}
+        // The whole phone, so both nomination types are in view.
+        fullPhone
         // Animated prototype, parked for now:
         // screen={<SimultaneousFlow />}
-        // fullPhone
       />
 
       <Summary text={TLDR_TEXT} figure={TLDR_FIGURE} />

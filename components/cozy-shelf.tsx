@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { BOOKS, type Book } from "@/lib/books";
@@ -224,7 +224,27 @@ interface Opened {
 
 const CLOSE_MS = 560;
 
-function BookOverlay({ opened, onClosed }: { opened: Opened; onClosed: () => void }) {
+const MAX_COVER_RATIO = Math.max(...BOOKS.map((b) => b.coverRatio));
+
+/** Shelf order, wrapping at both ends. */
+const stepBook = (index: number, by: 1 | -1) => (index + by + BOOKS.length) % BOOKS.length;
+
+const ROUND_BUTTON = cx(
+  "inline-flex h-[36px] w-[36px] items-center justify-center rounded-full",
+  "bg-bg-canvas text-text-primary hover:bg-line-subtle",
+  "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-base"
+);
+
+function BookOverlay({
+  opened,
+  onStep,
+  onClosed,
+}: {
+  opened: Opened;
+  /** Swap to the previous or next book without closing. */
+  onStep: (by: 1 | -1) => void;
+  onClosed: () => void;
+}) {
   const book = BOOKS[opened.index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -232,12 +252,11 @@ function BookOverlay({ opened, onClosed }: { opened: Opened; onClosed: () => voi
   const closingRef = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const [size] = useState(() => {
-    const small = typeof window !== "undefined" && window.innerWidth < 768;
-    const h = small ? 133 : 266;
-    const w = Math.round(h * book.coverRatio);
-    return { w, h };
-  });
+  const [h] = useState(() => (typeof window !== "undefined" && window.innerWidth < 768 ? 133 : 266));
+  const w = Math.round(h * book.coverRatio);
+  // The stage is as wide as the widest book, so the note and its arrows
+  // stay put while stepping between books.
+  const stageW = 2 * Math.round(h * MAX_COVER_RATIO);
   const [reduced] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
@@ -266,9 +285,14 @@ function BookOverlay({ opened, onClosed }: { opened: Opened; onClosed: () => voi
     timers.current.push(setTimeout(onClosed, reduced ? 0 : CLOSE_MS));
   };
 
-  // Escape to close; lock page scroll while open.
+  // Escape to close, arrow keys to change book; lock page scroll while open.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (closingRef.current) return;
+      if (e.key === "ArrowLeft") onStep(-1);
+      if (e.key === "ArrowRight") onStep(1);
+    };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -276,10 +300,9 @@ function BookOverlay({ opened, onClosed }: { opened: Opened; onClosed: () => voi
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- close is stable for this overlay's lifetime
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- close and onStep only touch refs and state setters
   }, []);
 
-  const { w, h } = size;
   const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
   const tr = (props: string, ms: number, delay = 0) => (reduced ? "none" : props.split(",").map((p) => `${p.trim()} ${ms}ms ${ease} ${delay}ms`).join(", "));
   const angle = open ? V_ANGLE : FOLDED;
@@ -327,10 +350,10 @@ function BookOverlay({ opened, onClosed }: { opened: Opened; onClosed: () => voi
       />
       <div className="pointer-events-none relative flex min-h-full flex-col items-center justify-center gap-[40px] px-5 pt-[72px] pb-[48px] md:flex-row md:gap-[clamp(96px,14vw,220px)]">
         {/* Stage: the book plus the hands holding it */}
-        <div className="relative shrink-0" style={{ width: 2 * w, height: h }}>
+        <div className="relative shrink-0" style={{ width: stageW, height: h }}>
           <div
-            className={cx("absolute inset-x-0 top-0", reading && "motion-safe:animate-[book-read-bob_3.6s_ease-in-out_infinite_alternate]")}
-            style={{ height: h }}
+            className={cx("absolute top-0", reading && "motion-safe:animate-[book-read-bob_3.6s_ease-in-out_infinite_alternate]")}
+            style={{ width: 2 * w, height: h, left: stageW / 2 - w }}
           >
             {/* Behind: the hands, fingers hidden by the book */}
             {handsLayer(HANDS.back)}
@@ -404,26 +427,42 @@ function BookOverlay({ opened, onClosed }: { opened: Opened; onClosed: () => voi
             type="button"
             onClick={close}
             aria-label="Put the book back"
-            className={cx(
-              "absolute top-[16px] right-[16px] inline-flex h-[36px] w-[36px] items-center justify-center rounded-full",
-              "bg-bg-canvas text-text-primary hover:bg-line-subtle",
-              "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-base"
-            )}
+            className={cx("absolute top-[16px] right-[16px]", ROUND_BUTTON)}
           >
             <svg viewBox="0 0 14 14" className="h-[12px] w-[12px]" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M2 2 12 12M12 2 2 12" />
             </svg>
           </button>
-          <h3 className="pr-[40px] font-display text-[28px] font-bold leading-[1.15] text-accent-base">
-            {book.title}
-          </h3>
-          <p className="mt-[10px] font-body text-[16px] font-medium leading-[1.55] text-text-primary">{book.about}</p>
-          <p className="mt-[22px] font-mono text-caption font-medium uppercase tracking-[0.12em] text-text-primary">
-            What I took from it
-          </p>
-          <p className="mt-[8px] border-l-2 border-accent-base pl-[14px] font-body text-[17px] font-medium leading-[1.6] text-text-primary">
-            {book.lesson}
-          </p>
+          {/* Keyed by book so each new note fades in. */}
+          <div aria-live="polite" className="md:min-h-[300px]">
+            <div key={book.id} className="motion-safe:animate-[book-note-in_320ms_ease-out]">
+              <h3 className="pr-[40px] font-display text-[28px] font-bold leading-[1.15] text-accent-base">
+                {book.title}
+              </h3>
+              <p className="mt-[10px] font-body text-[16px] font-medium leading-[1.55] text-text-primary">{book.about}</p>
+              <p className="mt-[22px] font-mono text-caption font-medium uppercase tracking-[0.12em] text-text-primary">
+                What I took from it
+              </p>
+              <p className="mt-[8px] border-l-2 border-accent-base pl-[14px] font-body text-[17px] font-medium leading-[1.6] text-text-primary">
+                {book.lesson}
+              </p>
+            </div>
+          </div>
+          <div className="mt-[24px] flex items-center justify-between border-t border-line-subtle pt-[16px]">
+            <button type="button" onClick={() => onStep(-1)} aria-label="Previous book" className={ROUND_BUTTON}>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="h-[14px] w-[14px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M13 8H3M7 4 3 8l4 4" />
+              </svg>
+            </button>
+            <span className="font-mono text-caption font-medium text-text-secondary">
+              {opened.index + 1} / {BOOKS.length}
+            </span>
+            <button type="button" onClick={() => onStep(1)} aria-label="Next book" className={ROUND_BUTTON}>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="h-[14px] w-[14px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -455,16 +494,22 @@ export default function CozyShelf() {
   const [opened, setOpened] = useState<Opened | null>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  // Kept in a ref too, so closing returns focus to whichever book is open
+  // by then, not the one the overlay first opened with.
+  const openIndexRef = useRef(0);
+
   const open = (index: number) => {
-    const el = buttonRefs.current[index];
-    if (!el) return;
+    openIndexRef.current = index;
     setOpened({ index });
   };
 
+  const step = (by: 1 | -1) => open(stepBook(openIndexRef.current, by));
+
   const closed = () => {
-    const index = opened?.index;
-    setOpened(null);
-    if (index !== undefined) buttonRefs.current[index]?.focus();
+    // The spine is hidden while its book is out, and can't take focus until
+    // it's back on the shelf.
+    flushSync(() => setOpened(null));
+    buttonRefs.current[openIndexRef.current]?.focus();
   };
 
   const spine = (i: number) => {
@@ -555,7 +600,7 @@ export default function CozyShelf() {
 
       {/* Portalled to <body>: the section panel is `isolate`, which would
           otherwise keep the overlay under the sticky nav and chat button. */}
-      {opened && createPortal(<BookOverlay key={opened.index} opened={opened} onClosed={closed} />, document.body)}
+      {opened && createPortal(<BookOverlay opened={opened} onStep={step} onClosed={closed} />, document.body)}
     </>
   );
 }

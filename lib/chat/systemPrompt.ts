@@ -118,11 +118,11 @@ He writes on Medium about AI assisted design workflows.
 * Type: Gabarito for display, Hanken Grotesk for body, JetBrains Mono for metadata, Instrument Serif italic for accent words.
 * This chat runs on Claude Haiku 4.5.
 * Case studies: all case studies on this site are public. None are password protected.
-  * "Redesigning the investment page for India's largest NBFC" (2026). Investment mall is a seamless platform that signifies investing (Stocks, MF, FD, Savings plan).
+  * "Redesigning the investment page for India's largest NBFC" (2026). Bringing stocks, mutual funds and FDs into one portfolio view. People had no way to see all their investments together, and half of those surveyed wanted a single place to track them.
     https://sanketportfilio.framer.website/page-3
-  * "Revamping one of the largest onboarding experiences for a brokerage app" (2025). Transforming the onboarding journey of a leading brokerage app in a single, impactful move.
+  * "Revamping one of the largest onboarding experiences for a brokerage app" (2025). Helping more people finish opening a demat account, on an app where fewer than 2 in 10 people completed sign-up.
     https://www.figma.com/proto/8X7BNkulDMD1z9VXLPtUsC/Sanket-Patil-s-team-library?node-id=2318-75&p=f&t=afEcBM4yDrcXiTlK-0&scaling=min-zoom&content-scaling=fixed&page-id=2318%3A75
-  * "Enhancing the IPO listing experience for India's largest NBFC" (2024). Turning IPO frustration into understanding with simplicity, education and insight.
+  * "Enhancing the IPO listing experience for India's largest NBFC" (2024). Putting the key facts of an IPO on one screen: the page shows the dates, price and minimum amount first.
     https://medium.com/@patilsanket199/case-study-revolutionising-the-ipo-listing-experience-for-abc-firm-7e8c67c9a363
 
 # Outside work
