@@ -18,7 +18,7 @@ export const SECTION_TITLE_STYLE = {
 } as const;
 
 export const SECTION_SUBTITLE_CLASS =
-  "mt-[12px] max-w-[36em] font-body text-[18px] font-normal leading-[1.5] text-text-primary md:text-[19px]";
+  "mt-[12px] font-body text-[18px] font-normal leading-[1.5] text-text-primary md:text-[19px]";
 
 export const SECTION_EYEBROW_CLASS =
   "mb-[12px] font-mono text-caption uppercase tracking-[0.08em] text-text-primary";
@@ -30,6 +30,7 @@ export function SectionHeading({
   title,
   subtitle,
   action,
+  wide = false,
   className,
 }: {
   id?: string;
@@ -39,6 +40,8 @@ export function SectionHeading({
   subtitle?: ReactNode;
   /** Optional control shown beside the heading from 700px up (below it on phones). */
   action?: ReactNode;
+  /** Let the subtitle fill the container instead of wrapping at 36em. */
+  wide?: boolean;
   className?: string;
 }) {
   const block = (
@@ -47,7 +50,7 @@ export function SectionHeading({
       <Tag id={id} className={SECTION_TITLE_CLASS} style={SECTION_TITLE_STYLE}>
         {title}
       </Tag>
-      {subtitle && <p className={SECTION_SUBTITLE_CLASS}>{subtitle}</p>}
+      {subtitle && <p className={cx(SECTION_SUBTITLE_CLASS, !wide && "max-w-[36em]")}>{subtitle}</p>}
     </div>
   );
 

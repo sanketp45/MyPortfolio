@@ -10,11 +10,53 @@ export interface ProblemPart {
   accent?: boolean;
 }
 
+export interface ProblemShift {
+  aspect: string;
+  before: string;
+  after: string;
+}
+
+/** What the step was, beside what it has to become. */
+function ShiftTable({ rows }: { rows: ProblemShift[] }) {
+  const head = "pb-[12px] text-left font-mono text-[14px] font-medium uppercase leading-[1.4] tracking-[0.06em]";
+  const cell = "border-t border-case-ink/[0.14] py-[14px] align-top font-body text-[16px] leading-[1.5]";
+  return (
+    <table className="w-full table-fixed border-collapse">
+      <thead>
+        <tr>
+          <th scope="col" className={cx(head, "w-[26%]")}>
+            <span className="sr-only">Part of the step</span>
+          </th>
+          <th scope="col" className={cx(head, "pr-[16px] text-case-muted")}>Before</th>
+          <th scope="col" className={cx(head, "text-case-green")}>Needs to be</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.aspect}>
+            <th scope="row" className={cx(cell, "pr-[12px] text-left font-medium text-case-ink")}>{row.aspect}</th>
+            <td className={cx(cell, "pr-[16px] text-case-muted")}>{row.before}</td>
+            <td className={cx(cell, "font-medium text-case-ink")}>{row.after}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /**
  * One sentence split into tagged parts, read top to bottom: numbered steps
  * joined by a hairline, so the order is never in question.
  */
-export default function ProblemStatement({ intro, parts }: { intro?: string[]; parts: ProblemPart[] }) {
+export default function ProblemStatement({
+  intro,
+  shift,
+  parts,
+}: {
+  intro?: string[];
+  shift?: ProblemShift[];
+  parts: ProblemPart[];
+}) {
   return (
     <CaseSection id="case-problem" icon={<ProblemIcon width={20} height={20} />} title="Problem Statement">
       {intro && intro.length > 0 && (
@@ -24,6 +66,7 @@ export default function ProblemStatement({ intro, parts }: { intro?: string[]; p
           ))}
         </div>
       )}
+      {shift && <ShiftTable rows={shift} />}
       <ol className="flex flex-col">
         {parts.map((part, i) => (
           <li key={part.tag} className="relative flex gap-[16px] pb-[28px] last:pb-0 md:gap-[20px]">

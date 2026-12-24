@@ -5,8 +5,9 @@ import PhoneHero, { type PhoneHeroMeta } from "@/components/case-study/PhoneHero
 import { NomineeHeroImage } from "@/components/case-study/NomineeScreens";
 import Summary from "@/components/case-study/Summary";
 import type { CaseFigureProps } from "@/components/case-study/CaseFigure";
-import ProblemStatement, { type ProblemPart } from "@/components/case-study/ProblemStatement";
+import ProblemStatement, { type ProblemPart, type ProblemShift } from "@/components/case-study/ProblemStatement";
 import GettingToWork, { type WorkSubsection } from "@/components/case-study/GettingToWork";
+import type { IterationColumn } from "@/components/case-study/IterationCompare";
 import TypeInspector from "@/components/case-study/TypeInspector";
 import Bridge, { AddGlyph, ChooseGlyph, ReviewGlyph, type BridgeCard } from "@/components/case-study/Bridge";
 import Testing, { type TestingFact } from "@/components/case-study/Testing";
@@ -44,8 +45,13 @@ const TLDR_FIGURE: CaseFigureProps = {
 };
 
 const PROBLEM_INTRO = [
-  "RBI’s updated rules change this step. Customers can now add up to four nominees instead of one, and every nomination needs a type: Successive or Simultaneous.",
-  "The single form had to become a flow that explains both types and helps people set up the right one.",
+  "Until now, the nominee step was one optional form for one person. RBI’s updated rules allow up to four, and every nomination needs a type: Successive (by priority) or Simultaneous (by percentage).",
+];
+
+const PROBLEM_SHIFT: ProblemShift[] = [
+  { aspect: "Nominees", before: "One", after: "Up to four" },
+  { aspect: "Type", before: "Nothing to choose", after: "Successive or Simultaneous" },
+  { aspect: "Steps", before: "Fill in one short form", after: "Choose a type, add people, set the order or split, review" },
 ];
 
 const PROBLEM_PARTS: ProblemPart[] = [
@@ -56,6 +62,17 @@ const PROBLEM_PARTS: ProblemPart[] = [
 ];
 
 const WORK: WorkSubsection[] = [
+  {
+    heading: "No user research before designing",
+    paragraphs: [
+      "This had to go live as soon as possible, so there was no time to interview or survey customers first. I started from the three things below. Once the design was done, we tested whether people understood it.",
+    ],
+    points: [
+      { title: "RBI’s rules", text: "Set what had to change: up to four nominees, in one of two types." },
+      { title: "The existing form", text: "Showed what we already asked for one nominee." },
+      { title: "Other investing apps", text: "Showed how people already add and split between several nominees." },
+    ],
+  },
   {
     heading: "Competitive analysis",
     paragraphs: [
@@ -144,6 +161,38 @@ const BRIDGE_CARDS: BridgeCard[] = [
   { title: "Review", text: "Make the order or split obvious before confirming", glyph: <ReviewGlyph /> },
 ];
 
+// Opened from a link in the design approaches, in a pop-up.
+const ITERATIONS: IterationColumn[] = [
+  {
+    tag: "Iteration 1",
+    title: "In the form",
+    src: "/case-studies/fd-nomination/v1-form-simultaneous.png",
+    alt: "End of the nominee form, with a Nominee Share field at 25%",
+    focus: "50% 100%",
+    change: "One more field on each nominee’s form.",
+    verdict: "Changing one share meant reopening several forms, with no total in sight.",
+  },
+  {
+    tag: "Iteration 2",
+    title: "On the summary",
+    src: "/case-studies/fd-nomination/v2-summary-simultaneous-filled.png",
+    alt: "Summary cards, each with its own percentage field at 25%",
+    focus: "50% 57%",
+    change: "The field moved out of the form and onto each summary card.",
+    verdict: "All in one place, but four inputs among names and icons were too much to take in.",
+  },
+  {
+    tag: "Iteration 3",
+    title: "In a drawer",
+    src: "/case-studies/fd-nomination/v3-drawer-simultaneous.png",
+    alt: "Drawer with three shares, a total at 100% and Allocate equally",
+    focus: "50% 72%",
+    change: "The split got its own step, from the second nominee on.",
+    verdict: "One job at a time, with a live total and a one-tap even split.",
+    chosen: true,
+  },
+];
+
 // Screens exported from Figma (archieve + Nomination Enhancement files) at
 // 1x. The per-type full screens (v1-form-*, v1-summary-*, v2-summary-*,
 // v3-*-successive, v3-drawer-simultaneous) are composed from those exports
@@ -166,6 +215,7 @@ const APPROACHES: WorkSubsection[] = [
         height: 1098,
       },
     ],
+    compare: ITERATIONS,
   },
   {
     heading: "Iteration 1 · Share or priority asked in the form",
@@ -322,6 +372,7 @@ const APPROACHES: WorkSubsection[] = [
   },
   {
     heading: "Why iteration 3",
+    compare: ITERATIONS,
     paragraphs: [
       "Iteration 1 spread the maths across separate forms, and iteration 2 piled it onto one long summary with no help to get it right.",
     ],
@@ -333,7 +384,7 @@ const APPROACHES: WorkSubsection[] = [
 ];
 
 const TESTING_BODY = [
-  "Before building the full flow, our research team checked whether people actually understood the new rules. They ran an unmoderated Maze survey for breadth and moderated sessions for depth, both on the nomination type screen. The question wasn’t whether people could tap through. It was whether they knew what their nomination would do.",
+  "Once the design was done, we wanted to check whether people actually understood it, so our research team tested it. They ran an unmoderated Maze survey for breadth and moderated sessions for depth, both on the nomination type screen. The question wasn’t whether people could tap through. It was whether they knew what their nomination would do.",
 ];
 
 const TESTING_FACTS: TestingFact[] = [
@@ -441,6 +492,8 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
           width: 750,
           height: 563,
         },
+        why: "People read the family example as a rule. 72% of survey respondents thought a nominee had to be family, so the example now shows neutral people.",
+        more: "3 of 15 read “up to four” as “exactly four”, and people weren’t sure they could change nominees later. The line under the title now answers both: add 1 to 4, and change them later.",
       },
       {
         label: "Simultaneous",
@@ -456,6 +509,8 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
           width: 750,
           height: 475,
         },
+        why: "12 of 14 assumed a surviving nominee gets 100%. The old screen never said what happens to a share, so the new one does.",
+        more: "65% also thought shares had to be round numbers. 41, 33, 17 and 9 show that any split works, as long as it adds up to 100.",
       },
     ],
     screens: [
@@ -480,6 +535,8 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
           width: 750,
           height: 822,
         },
+        why: "The summary is the last place to catch a mistake, so it repeats the rule most people got wrong: shares stay fixed.",
+        more: "“3 of 4 added · You can add 1 more” shows four as a limit, not a target, and the uneven shares show the split doesn’t have to be round.",
       },
       {
         label: "Successive",
@@ -495,6 +552,8 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
           width: 750,
           height: 754,
         },
+        why: "The old line only explained what happens after a death. The new one starts with who gets the money, then says when that changes.",
+        more: "10 of 14 got “wife first, then the kids 50/50” wrong without realising. Saying plainly that Second gets it only if First has passed away gives people a chance to notice when the order isn’t what they meant.",
       },
       {
         label: "Under the buttons",
@@ -510,6 +569,8 @@ const CHANGE_COMPARISONS: ChangeComparison[] = [
           width: 750,
           height: 50,
         },
+        why: "People treated this as a one time decision and worried about getting it wrong. The line now tells them it can be changed.",
+        more: "The four nominee limit it replaced is still on the screen, next to the count at the top.",
       },
     ],
     screens: [
@@ -572,7 +633,7 @@ export default function NomineeCaseStudyPage() {
       />
 
       <Summary text={TLDR_TEXT} figure={TLDR_FIGURE} />
-      <ProblemStatement intro={PROBLEM_INTRO} parts={PROBLEM_PARTS} />
+      <ProblemStatement intro={PROBLEM_INTRO} shift={PROBLEM_SHIFT} parts={PROBLEM_PARTS} />
       <GettingToWork subsections={WORK} stickyNotes />
       <Bridge
         label="From research to design"

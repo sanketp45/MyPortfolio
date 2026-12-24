@@ -235,6 +235,32 @@ const ROUND_BUTTON = cx(
   "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-base"
 );
 
+/**
+ * Previous/next, outside the note: at the screen's left and right edges on
+ * desktop, and either side of the book where the note sits below it.
+ */
+function StepArrow({ by, onStep, shown }: { by: 1 | -1; onStep: (by: 1 | -1) => void; shown: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onStep(by)}
+      aria-label={by === -1 ? "Previous book" : "Next book"}
+      className={cx(
+        "pointer-events-auto absolute top-1/2 z-20 -mt-[24px] inline-flex h-[48px] w-[48px] items-center justify-center rounded-full lg:fixed",
+        "bg-bg-surface text-text-primary shadow-[0_8px_24px_rgba(30,20,10,0.25)] hover:bg-bg-canvas",
+        "transition-[opacity,background-color] duration-300 motion-reduce:transition-none",
+        "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white",
+        by === -1 ? "left-0 lg:left-[clamp(20px,3vw,48px)]" : "right-0 lg:right-[clamp(20px,3vw,48px)]",
+        shown ? "opacity-100" : "opacity-0"
+      )}
+    >
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d={by === -1 ? "M13 8H3M7 4 3 8l4 4" : "M3 8h10M9 4l4 4-4 4"} />
+      </svg>
+    </button>
+  );
+}
+
 function BookOverlay({
   opened,
   onStep,
@@ -254,8 +280,8 @@ function BookOverlay({
 
   const [h] = useState(() => (typeof window !== "undefined" && window.innerWidth < 768 ? 133 : 266));
   const w = Math.round(h * book.coverRatio);
-  // The stage is as wide as the widest book, so the note and its arrows
-  // stay put while stepping between books.
+  // The stage is as wide as the widest book, so the note stays
+  // put while stepping between books.
   const stageW = 2 * Math.round(h * MAX_COVER_RATIO);
   const [reduced] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -336,7 +362,7 @@ function BookOverlay({
       role="dialog"
       aria-modal="true"
       aria-label={`${book.title} by ${book.author}`}
-      className="fixed inset-0 z-[100] overflow-x-hidden overflow-y-auto md:overflow-hidden"
+      className="fixed inset-0 z-[100] overflow-x-hidden overflow-y-auto lg:overflow-hidden"
     >
       <button
         type="button"
@@ -348,69 +374,74 @@ function BookOverlay({
           open ? "opacity-100" : "opacity-0"
         )}
       />
-      <div className="pointer-events-none relative flex min-h-full flex-col items-center justify-center gap-[40px] px-5 pt-[72px] pb-[48px] md:flex-row md:gap-[clamp(96px,14vw,220px)]">
-        {/* Stage: the book plus the hands holding it */}
-        <div className="relative shrink-0" style={{ width: stageW, height: h }}>
-          <div
-            className={cx("absolute top-0", reading && "motion-safe:animate-[book-read-bob_3.6s_ease-in-out_infinite_alternate]")}
-            style={{ width: 2 * w, height: h, left: stageW / 2 - w }}
-          >
-            {/* Behind: the hands, fingers hidden by the book */}
-            {handsLayer(HANDS.back)}
-
-            {/* Soft shadow under the spread */}
+      <div className="pointer-events-none relative flex min-h-full flex-col items-center justify-center gap-[40px] px-5 pt-[72px] pb-[48px] lg:flex-row lg:gap-[clamp(96px,14vw,220px)] lg:px-[96px]">
+        {/* Full width when stacked, so the arrows reach the screen's edges */}
+        <div className="relative flex w-full shrink-0 justify-center lg:static lg:w-auto">
+          <StepArrow by={-1} onStep={onStep} shown={open} />
+          <StepArrow by={1} onStep={onStep} shown={open} />
+          {/* Stage: the book plus the hands holding it */}
+          <div className="relative shrink-0" style={{ width: stageW, height: h }}>
             <div
-              aria-hidden="true"
-              className="absolute inset-x-[6%] -bottom-[6%] h-[14%] rounded-[50%] bg-black/35 blur-[14px]"
-              style={{ opacity: open ? 1 : 0, transition: tr("opacity", 600, 200) }}
-            />
-
-            {/* The spread: two halves hinged at the spine, in a shallow V */}
-            <div
-              className="absolute inset-0 [transform-style:preserve-3d]"
-              style={{
-                perspective: 1400,
-                opacity: open ? 1 : 0,
-                transform: open ? "translateY(0) scale(1)" : "translateY(24px) scale(0.94)",
-                transition: tr("opacity, transform", 700),
-              }}
+              className={cx("absolute top-0", reading && "motion-safe:animate-[book-read-bob_3.6s_ease-in-out_infinite_alternate]")}
+              style={{ width: 2 * w, height: h, left: stageW / 2 - w }}
             >
-              <div
-                className="absolute top-0 left-0 h-full origin-right [transform-style:preserve-3d]"
-                style={{ width: w, transform: `rotateY(${angle}deg)`, transition: tr("transform", 1000, 80) }}
-              >
-                <Paper side="left" head={book.title} />
-              </div>
-              <div
-                className="absolute top-0 right-0 h-full origin-left [transform-style:preserve-3d]"
-                style={{ width: w, transform: `rotateY(${-angle}deg)`, transition: tr("transform", 1000, 80) }}
-              >
-                <Paper side="right" head="47" />
-                {/* page stack along the outer edge */}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-[1%] -right-[3px] w-[4px] rounded-r-[2px]"
-                  style={{ background: "repeating-linear-gradient(0deg, #E8DFCE 0 1px, #D6C9B2 1px 2px)" }}
-                />
-              </div>
+              {/* Behind: the hands, fingers hidden by the book */}
+              {handsLayer(HANDS.back)}
 
-              {/* A page turning now and then */}
-              {reading && !reduced && (
+              {/* Soft shadow under the spread */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-[6%] -bottom-[6%] h-[14%] rounded-[50%] bg-black/35 blur-[14px]"
+                style={{ opacity: open ? 1 : 0, transition: tr("opacity", 600, 200) }}
+              />
+
+              {/* The spread: two halves hinged at the spine, in a shallow V */}
+              <div
+                className="absolute inset-0 [transform-style:preserve-3d]"
+                style={{
+                  perspective: 1400,
+                  opacity: open ? 1 : 0,
+                  transform: open ? "translateY(0) scale(1)" : "translateY(24px) scale(0.94)",
+                  transition: tr("opacity, transform", 700),
+                }}
+              >
                 <div
-                  aria-hidden="true"
-                  className="absolute top-0 right-0 h-full origin-left [transform-style:preserve-3d] animate-[book-page-turn-v_5s_cubic-bezier(.45,.05,.3,1)_0.8s_infinite]"
-                  style={{ width: w, transform: `rotateY(${-V_ANGLE}deg)` }}
+                  className="absolute top-0 left-0 h-full origin-right [transform-style:preserve-3d]"
+                  style={{ width: w, transform: `rotateY(${angle}deg)`, transition: tr("transform", 1000, 80) }}
                 >
-                  {/* Same running heads as the pages beneath, so nothing
-                      blinks in or out as the page turns over. */}
-                  <Paper side="right" head="47" style={{ transform: "translateZ(1px)" }} />
-                  <Paper side="left" head={book.title} style={{ transform: "rotateY(180deg) translateZ(1px)" }} />
+                  <Paper side="left" head={book.title} />
                 </div>
-              )}
-            </div>
+                <div
+                  className="absolute top-0 right-0 h-full origin-left [transform-style:preserve-3d]"
+                  style={{ width: w, transform: `rotateY(${-angle}deg)`, transition: tr("transform", 1000, 80) }}
+                >
+                  <Paper side="right" head="47" />
+                  {/* page stack along the outer edge */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-[1%] -right-[3px] w-[4px] rounded-r-[2px]"
+                    style={{ background: "repeating-linear-gradient(0deg, #E8DFCE 0 1px, #D6C9B2 1px 2px)" }}
+                  />
+                </div>
 
-            {/* In front: just the thumbs, over the page edges */}
-            {handsLayer(HANDS.thumbs, "[filter:drop-shadow(0_4px_5px_rgba(40,25,10,0.35))]")}
+                {/* A page turning now and then */}
+                {reading && !reduced && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 right-0 h-full origin-left [transform-style:preserve-3d] animate-[book-page-turn-v_5s_cubic-bezier(.45,.05,.3,1)_0.8s_infinite]"
+                    style={{ width: w, transform: `rotateY(${-V_ANGLE}deg)` }}
+                  >
+                    {/* Same running heads as the pages beneath, so nothing
+                        blinks in or out as the page turns over. */}
+                    <Paper side="right" head="47" style={{ transform: "translateZ(1px)" }} />
+                    <Paper side="left" head={book.title} style={{ transform: "rotateY(180deg) translateZ(1px)" }} />
+                  </div>
+                )}
+              </div>
+
+              {/* In front: just the thumbs, over the page edges */}
+              {handsLayer(HANDS.thumbs, "[filter:drop-shadow(0_4px_5px_rgba(40,25,10,0.35))]")}
+            </div>
           </div>
         </div>
 
@@ -419,7 +450,7 @@ function BookOverlay({
           className={cx(
             "pointer-events-auto relative z-10 w-full max-w-[440px] rounded-[24px] bg-bg-surface p-[28px] shadow-[0_24px_60px_rgba(30,20,10,0.25)]",
             "transition-[opacity,translate] duration-500 ease-out motion-reduce:transition-opacity",
-            open ? "translate-x-0 opacity-100 delay-[350ms]" : "translate-y-[12px] opacity-0 md:translate-x-[24px] md:translate-y-0"
+            open ? "translate-x-0 opacity-100 delay-[350ms]" : "translate-y-[12px] opacity-0 lg:translate-x-[24px] lg:translate-y-0"
           )}
         >
           <button
@@ -448,21 +479,9 @@ function BookOverlay({
               </p>
             </div>
           </div>
-          <div className="mt-[24px] flex items-center justify-between border-t border-line-subtle pt-[16px]">
-            <button type="button" onClick={() => onStep(-1)} aria-label="Previous book" className={ROUND_BUTTON}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="h-[14px] w-[14px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M13 8H3M7 4 3 8l4 4" />
-              </svg>
-            </button>
-            <span className="font-mono text-caption font-medium text-text-secondary">
-              {opened.index + 1} / {BOOKS.length}
-            </span>
-            <button type="button" onClick={() => onStep(1)} aria-label="Next book" className={ROUND_BUTTON}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="h-[14px] w-[14px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
-            </button>
-          </div>
+          <p className="mt-[24px] font-mono text-caption font-medium text-text-secondary">
+            {opened.index + 1} / {BOOKS.length}
+          </p>
         </div>
       </div>
     </div>
@@ -557,8 +576,8 @@ export default function CozyShelf() {
             "radial-gradient(120% 90% at 85% 10%, rgba(255,236,200,0.55), transparent 60%), linear-gradient(115deg, #FBF7F0 0%, #F2EADF 100%)",
         }}
       >
-        <p className="mb-[28px] text-center font-mono text-caption uppercase tracking-[0.2em] text-text-primary opacity-60">
-          Pick a book off the shelf
+        <p className="mb-[36px] text-center font-display text-[clamp(26px,3vw,36px)] font-bold leading-[1.15] tracking-[-0.02em] text-balance text-accent-base">
+          Go on, pull one off the shelf.
         </p>
 
         <div className="mx-auto flex max-w-[640px] flex-col gap-[64px]">

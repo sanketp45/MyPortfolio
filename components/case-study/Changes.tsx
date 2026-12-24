@@ -3,8 +3,15 @@ import { cx } from "@/lib/cx";
 import CaseSection from "./CaseSection";
 import FullScreens from "./FullScreens";
 import type { CaseScreen } from "./ScreenRow";
-import { ChangesIcon } from "./icons";
-import { CASE_BODY_CLASS, CASE_BODY_STACK, CASE_SUBHEADING_CLASS } from "./styles";
+import { ChangesIcon, LearningsIcon } from "./icons";
+import {
+  CASE_BODY_CLASS,
+  CASE_BODY_STACK,
+  CASE_REASON_BODY_CLASS,
+  CASE_REASON_PANEL_CLASS,
+  CASE_REASON_TITLE_CLASS,
+  CASE_SUBHEADING_CLASS,
+} from "./styles";
 
 export interface ChangePart {
   src: string;
@@ -20,6 +27,10 @@ export interface ChangePair {
   /** A crop of the old part, or a line saying it didn't exist. */
   before: ChangePart | { text: string };
   after: ChangePart;
+  /** The reason for the change, in a line. */
+  why?: string;
+  /** Further reasoning, behind a toggle. */
+  more?: string;
 }
 
 export interface ChangeComparison {
@@ -93,6 +104,26 @@ export default function Changes({
                   )}
                   <Part part={pair.after} />
                 </div>
+                {pair.why && (
+                  <div className={CASE_REASON_PANEL_CLASS}>
+                    <span className={cx("flex items-center gap-[6px]", CASE_REASON_TITLE_CLASS)}>
+                      <LearningsIcon width={16} height={16} />
+                      Why we changed it
+                    </span>
+                    <p className={CASE_REASON_BODY_CLASS}>{pair.why}</p>
+                    {pair.more && (
+                      <details className="group/more">
+                        <summary className="ml-[22px] inline-flex cursor-pointer list-none items-center gap-[6px] rounded-[4px] font-body text-[14px] font-medium text-case-purple underline decoration-case-purple/30 underline-offset-4 hover:decoration-case-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-purple [&::-webkit-details-marker]:hidden">
+                          More on this decision
+                          <svg aria-hidden="true" viewBox="0 0 12 12" className="h-[10px] w-[10px] transition-transform group-open/more:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M2 4l4 4 4-4" />
+                          </svg>
+                        </summary>
+                        <p className={cx("mt-[12px]", CASE_REASON_BODY_CLASS)}>{pair.more}</p>
+                      </details>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

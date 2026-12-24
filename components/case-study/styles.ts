@@ -26,3 +26,10 @@ export const CASE_BODY_STACK = "grid gap-[16px]";
 
 /** Space between subsections within a section. */
 export const CASE_SUBSECTION_GAP = "grid gap-[clamp(44px,4.2vw,52px)]";
+
+/** Lavender panel for the reasoning behind a decision ("Thinking", "Why we changed it"). */
+export const CASE_REASON_PANEL_CLASS =
+  "grid gap-[12px] rounded-[16px] bg-case-lavender px-[clamp(24px,3.3vw,32px)] py-[clamp(20px,2.9vw,28px)]";
+export const CASE_REASON_TITLE_CLASS =
+  "font-display text-[16px] font-semibold leading-[1.4] tracking-[-0.01em] text-case-purple";
+export const CASE_REASON_BODY_CLASS = "pl-[22px] font-mono text-[14px] leading-[1.7] text-case-muted";

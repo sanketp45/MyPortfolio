@@ -127,7 +127,8 @@ export default function JourneyTimeline({ entries }: { entries: JourneyEntry[] }
         })}
       </ol>
 
-      {/* Phones and small tablets: no hover, so every role shows its details. */}
+      {/* Phones and small tablets: no hover, so each role shows a one-line
+          summary with the details behind a toggle. */}
       <ol className="flex flex-col gap-[16px] min-[900px]:hidden">
         {entries.map((entry) => (
           <li key={entry.company} className="rounded-[20px] border border-line-strong bg-bg-surface">
@@ -135,7 +136,23 @@ export default function JourneyTimeline({ entries }: { entries: JourneyEntry[] }
               <PillFace entry={entry} />
             </div>
             <div className="p-[20px]">
-              <Details entry={entry} />
+              <p className="font-body text-[16px] leading-[1.5] text-text-primary">{entry.summary}</p>
+              <details className="group/role mt-[12px]">
+                <summary
+                  className={cx(
+                    "inline-flex min-h-[44px] cursor-pointer list-none items-center gap-[6px] rounded-[4px] font-body text-[14px] font-medium text-accent-base underline underline-offset-4 [&::-webkit-details-marker]:hidden",
+                    FOCUS_RING
+                  )}
+                >
+                  What I did<span className="sr-only"> at {entry.company}</span>
+                  <svg aria-hidden="true" viewBox="0 0 12 12" className="h-[10px] w-[10px] group-open/role:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 4l4 4 4-4" />
+                  </svg>
+                </summary>
+                <div className="mt-[8px]">
+                  <Details entry={entry} />
+                </div>
+              </details>
             </div>
           </li>
         ))}
