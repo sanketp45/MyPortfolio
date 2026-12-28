@@ -4,6 +4,7 @@ import { cx } from "@/lib/cx";
 import { Panel } from "@/components/panel";
 import { BUTTON_PRIMARY } from "@/components/cta-styles";
 import { MEDIUM_URL } from "@/lib/site-links";
+import VideoLightbox, { type LightboxVideo } from "@/components/video-lightbox";
 import { SectionHeading, SECTION_CONTENT_GAP, SECTION_PAD } from "@/components/section-heading";
 
 const MEDIUM_PROFILE_URL = MEDIUM_URL;
@@ -19,6 +20,8 @@ export interface WritingPost {
   imageHeight: number;
   tags: string[];
   reads?: string; // count only, e.g. "56k" — the card appends " reads"
+  githubUrl?: string; // adds a GitHub link under the tags
+  video?: LightboxVideo; // the card plays this in an overlay instead of opening href
 }
 
 // The four latest articles on Medium (medium.com/@patilsanket199), newest
@@ -94,19 +97,26 @@ const NEW_TAB_PROPS = {
 
 const CTA_BUTTON = BUTTON_PRIMARY;
 
+// The title is the card's main link; its ::after covers the whole card.
+const CARD_LINK = cx(
+  "underline-offset-4 outline-none",
+  "after:absolute after:inset-0 after:content-['']",
+  "group-hover:underline focus-visible:underline"
+);
+
 export function WritingCard({ post }: { post: WritingPost }) {
   return (
     <article
       className={cx(
         "group relative rounded-[16px] outline-none",
-        "has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-2",
-        "has-[a:focus-visible]:outline-accent-base has-[a:focus-visible]:outline-offset-[4px]"
+        "has-[[data-card-link]:focus-visible]:outline-solid has-[[data-card-link]:focus-visible]:outline-2",
+        "has-[[data-card-link]:focus-visible]:outline-accent-base has-[[data-card-link]:focus-visible]:outline-offset-[4px]"
       )}
     >
       {/* The frame follows the image's own shape, with the same 16px of
           line/subtle on every side, so nothing is cropped. */}
       <div className="rounded-[14px] bg-line-subtle p-[16px]">
-        <div className="overflow-hidden rounded-[8px]">
+        <div className="relative overflow-hidden rounded-[8px]">
           <Image
             src={post.image}
             alt=""
@@ -115,9 +125,19 @@ export function WritingCard({ post }: { post: WritingPost }) {
             sizes="(min-width: 1100px) 23vw, (min-width: 640px) 46vw, 92vw"
             className={cx(
               "block h-auto w-full transition-transform duration-300 motion-reduce:transition-none",
-              "group-hover:scale-[1.04] group-has-[a:focus-visible]:scale-[1.04]"
+              "group-hover:scale-[1.04] group-has-[[data-card-link]:focus-visible]:scale-[1.04]"
             )}
           />
+          {post.video && (
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 flex h-[64px] w-[64px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cta-base text-cta-text shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition-colors group-hover:bg-cta-hover"
+            >
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                <path d="M8 5.5v13a1 1 0 001.5.86l11-6.5a1 1 0 000-1.72l-11-6.5A1 1 0 008 5.500z" />
+              </svg>
+            </span>
+          )}
         </div>
       </div>
 
@@ -130,27 +150,28 @@ export function WritingCard({ post }: { post: WritingPost }) {
 
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-[22px] font-display font-bold leading-[1.25] text-text-primary">
-            <a
-              href={post.href}
-              {...NEW_TAB_PROPS}
-              className={cx(
-                "underline-offset-4 outline-none",
-                "after:absolute after:inset-0 after:content-['']",
-                "group-hover:underline focus-visible:underline"
-              )}
-            >
-              {post.title}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </h3>
-          <ExternalLinkIcon
-            className={cx(
-              "mt-0.5 h-[18px] w-[18px] shrink-0 text-text-primary",
-              "transition-transform duration-300 motion-reduce:transition-none",
-              "group-hover:translate-x-[2px] group-hover:-translate-y-[2px]",
-              "group-has-[a:focus-visible]:translate-x-[2px] group-has-[a:focus-visible]:-translate-y-[2px]"
+            {post.video ? (
+              <VideoLightbox video={post.video} title={post.title} className={cx(CARD_LINK, "cursor-pointer text-left")}>
+                {post.title}
+                <span className="sr-only"> (plays a video)</span>
+              </VideoLightbox>
+            ) : (
+              <a data-card-link href={post.href} {...NEW_TAB_PROPS} className={CARD_LINK}>
+                {post.title}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             )}
-          />
+          </h3>
+          {!post.video && (
+            <ExternalLinkIcon
+              className={cx(
+                "mt-0.5 h-[18px] w-[18px] shrink-0 text-text-primary",
+                "transition-transform duration-300 motion-reduce:transition-none",
+                "group-hover:translate-x-[2px] group-hover:-translate-y-[2px]",
+                "group-has-[[data-card-link]:focus-visible]:translate-x-[2px] group-has-[[data-card-link]:focus-visible]:-translate-y-[2px]"
+              )}
+            />
+          )}
         </div>
 
         <p className="mt-[8px] line-clamp-3 text-body leading-[1.5] text-text-primary">
@@ -168,6 +189,18 @@ export function WritingCard({ post }: { post: WritingPost }) {
               </span>
             ))}
           </div>
+        )}
+
+        {post.githubUrl && (
+          <a
+            href={post.githubUrl}
+            {...NEW_TAB_PROPS}
+            // Above the card-wide link, so it gets its own clicks.
+            className="relative z-10 mt-[12px] inline-flex min-h-[44px] items-center font-body text-[17px] font-medium text-accent-base underline underline-offset-4 outline-none hover:text-accent-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-base"
+          >
+            View on GitHub
+            <span className="sr-only">: {post.title} (opens in a new tab)</span>
+          </a>
         )}
       </div>
     </article>

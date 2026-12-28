@@ -1,9 +1,30 @@
 import type { WritingPost } from "@/components/writing";
 
-// Every entry in the "Vibe coded experiments" section of the Framer
+// Pretty Please and Footsy first, then every entry in the "Vibe coded experiments" section of the Framer
 // portfolio (sanketpportfilio.framer.website), in the same order. Titles and
 // links are taken from there; images are its thumbnails, saved locally.
 export const VIBE_PROJECTS: WritingPost[] = [
+  {
+    title: "Pretty Please",
+    excerpt: "Click anything on your running React site, change it in a design panel, and Claude Code writes it into your code.",
+    href: "https://prettyplease-sepia.vercel.app/",
+    image: "/images/play-pretty-please.png",
+    imageWidth: 2880,
+    imageHeight: 1520,
+    tags: ["npm package", "Claude Code"],
+    githubUrl: "https://github.com/sanketp45/prettyplease",
+  },
+  {
+    title: "Footsy",
+    excerpt: "A step tracker with a ring of moons you spin to look back at your days, and a weekly race against a friend.",
+    href: "https://github.com/sanketp45/Footsy",
+    image: "/images/play-footsy.png",
+    imageWidth: 2880,
+    imageHeight: 1520,
+    tags: ["App"],
+    githubUrl: "https://github.com/sanketp45/Footsy",
+    video: { src: "/videos/footsy.mp4", width: 1080, height: 1350 },
+  },
   {
     title: "Figma QA Annotator",
     excerpt: "Chrome extension syncs Figma component specs with production.",
